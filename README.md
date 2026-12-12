@@ -10,6 +10,17 @@ Responsive React + Vite marketing website foundation for the MEVO QUANT trading 
 - Solutions, Pricing, Resources, Company and account-access placeholder pages
 - Shared visual design system and responsive footer
 
+## MEVO Charting module
+
+- **Website route:** `/products/charting`
+- **Local preview:** `http://localhost:5173/products/charting` after starting the Vite dev server.
+- **Implementation:** `ChartingTerminal()` in [`src/main.jsx`](src/main.jsx).
+- **Route registration:** the `App()` function in the same file maps `CHARTING_PATH` to `ChartingTerminal`.
+- **Navigation:** the main header, homepage Charting banner, product directory, and footer all link to the same `CHARTING_PATH` constant.
+- **Data status:** illustrative demo data only; no live market feed, brokerage connection, account linking, or order execution.
+
+When opening this project in an AI coding environment, start with `src/main.jsx`, search for `ChartingTerminal`, and use the route above to preview it.
+
 ## Run locally
 Requires Node.js 20+.
 
