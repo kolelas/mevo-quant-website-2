@@ -254,5 +254,25 @@ function ChartingTerminal(){
   </div>
 }
 
-function App(){const path=location.pathname.replace(/\/$/,'')||'/';if(path==='/products/trade-copiers')return <CopierDemo/>;if(path==='/products/charting')return <ChartingTerminal/>;const page=path==='/products'?<Products/>:path.startsWith('/products/')?<Detail id={path.split('/')[2]}/>:path==='/pricing'?<Simple title="Plans built around your workflow." desc="Subscription, product licence and bundle options will be published when entitlements and commercial terms are finalised."/>:path==='/resources'?<Simple title="Knowledge for better decisions." desc="Documentation, tutorials, MEVO Academy, FAQs and product updates will live here."/>:path==='/features'?<Simple title="Tools for the complete workflow." desc="Explore research, development, validation and connected trading technology across the MEVO ecosystem."/>:path==='/company'?<Simple title="Technology for a connected trading workflow." desc="MEVO QUANT is building an ecosystem of research, strategy development and trading technology products."/>:path==='/contact'?<Simple title="Connect with MEVO." desc="Contact and support channels will be published as the customer platform is prepared."/>:path==='/login'||path==='/get-started'?<Simple title="Your MEVO account." desc="Secure registration, sign-in and customer dashboard functionality are scheduled for the account infrastructure milestone."/>:path.startsWith('/legal/')?<Simple title="Legal information" desc="Formal policy documents will be published before commercial launch."/>:<Home/>;return <><Header/>{page}{path==='/'?null:<Footer/>}</>}
+class ChartingErrorBoundary extends React.Component{
+  constructor(props){super(props);this.state={error:null};}
+  static getDerivedStateFromError(error){return {error};}
+  componentDidCatch(error,info){console.error('MEVO Charting render failure:',error,info);}
+  render(){
+    if(this.state.error){
+      return <main style={{minHeight:'100vh',background:'#080b1c',color:'#eef2ff',padding:'48px',fontFamily:'Inter,Arial,sans-serif'}}>
+        <div style={{maxWidth:'900px',margin:'0 auto',border:'1px solid #493b78',background:'#11152b',padding:'28px'}}>
+          <div style={{color:'#a78bfa',fontSize:'12px',letterSpacing:'2px',fontWeight:700}}>MEVO QUANT · CHARTING DIAGNOSTICS</div>
+          <h1 style={{fontSize:'28px',margin:'16px 0'}}>Charting failed to initialize</h1>
+          <p style={{color:'#bac4df'}}>The page caught a React rendering exception instead of failing silently. This diagnostic is temporary and does not connect to live market data.</p>
+          <pre style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere',background:'#080b1c',border:'1px solid #303956',padding:'18px',color:'#fca5a5'}}>{String(this.state.error?.stack||this.state.error)}</pre>
+          <a href="/" style={{display:'inline-block',marginTop:'18px',color:'#67e8f9'}}>← Return to MEVO website</a>
+        </div>
+      </main>;
+    }
+    return this.props.children;
+  }
+}
+
+function App(){const path=location.pathname.replace(/\/$/,'')||'/';if(path==='/products/trade-copiers')return <CopierDemo/>;if(path==='/products/charting')return <ChartingErrorBoundary><ChartingTerminal/></ChartingErrorBoundary>;const page=path==='/products'?<Products/>:path.startsWith('/products/')?<Detail id={path.split('/')[2]}/>:path==='/pricing'?<Simple title="Plans built around your workflow." desc="Subscription, product licence and bundle options will be published when entitlements and commercial terms are finalised."/>:path==='/resources'?<Simple title="Knowledge for better decisions." desc="Documentation, tutorials, MEVO Academy, FAQs and product updates will live here."/>:path==='/features'?<Simple title="Tools for the complete workflow." desc="Explore research, development, validation and connected trading technology across the MEVO ecosystem."/>:path==='/company'?<Simple title="Technology for a connected trading workflow." desc="MEVO QUANT is building an ecosystem of research, strategy development and trading technology products."/>:path==='/contact'?<Simple title="Connect with MEVO." desc="Contact and support channels will be published as the customer platform is prepared."/>:path==='/login'||path==='/get-started'?<Simple title="Your MEVO account." desc="Secure registration, sign-in and customer dashboard functionality are scheduled for the account infrastructure milestone."/>:path.startsWith('/legal/')?<Simple title="Legal information" desc="Formal policy documents will be published before commercial launch."/>:<Home/>;return <><Header/>{page}{path==='/'?null:<Footer/>}</>}
 createRoot(document.getElementById('root')).render(<App/>);
