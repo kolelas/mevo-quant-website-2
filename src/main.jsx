@@ -1,6 +1,6 @@
 import React from 'react';
 import {createRoot} from 'react-dom/client';
-import {Activity,ArrowRight,ArrowUpRight,BarChart3,Check,ChevronDown,Cloud,Headphones,LineChart,Network,Play,Search,ShieldCheck,Sparkles,Workflow,Zap,Cpu,Code2,Target} from 'lucide-react';
+import {Activity,ArrowRight,ArrowUpRight,BarChart3,Check,ChevronDown,Cloud,Headphones,LineChart,Network,Play,Search,ShieldCheck,Sparkles,Workflow,Zap,Cpu,Code2,Target,LayoutDashboard,ArrowLeftRight,Users,ChartNoAxesCombined,FileText,FlaskConical,Bot,Settings2,ScrollText,Bell,LifeBuoy,Crown,Clock3,MoreHorizontal,ChartCandlestick,Shield,Gauge,Server,Database,SlidersHorizontal,Pause,Square,ChevronRight,X} from 'lucide-react';
 import './styles.css';
 
 const products=[
@@ -32,47 +32,139 @@ function Detail({id}){const p=products.find(x=>x.id===id)||products[0],I=p.icon;
 function Simple({title,desc}){return <main className="inner simple"><small>MEVO QUANT</small><h1>{title}</h1><p>{desc}</p><div className="simplebox"><Sparkles/><div><h3>This section is part of the website foundation.</h3><p>Detailed content and live functionality will be added in the relevant milestone. No unimplemented service is represented as operational.</p></div></div><a className="btn" href="/products">Explore products <ArrowRight/></a></main>}
 
 function CopierDemo(){
-  const [section,setSection]=React.useState('Overview');
-  const [feed,setFeed]=React.useState(true);
-  const [selected,setSelected]=React.useState('All groups');
-  const nav=['Overview','Accounts','Activity','Analytics','Infrastructure'];
-  const events=[
-    ['09:42:18','EURUSD · Demo event','Master → Follower group A','SIMULATED'],
-    ['09:41:52','XAUUSD · Demo event','Master → Follower group B','SIMULATED'],
-    ['09:40:31','GBPUSD · Demo event','Master → Follower group A','SIMULATED'],
-    ['09:39:07','BTCUSD · Demo event','Master → Follower group C','SIMULATED']
+  const [section,setSection]=React.useState('Dashboard');
+  const [symbol,setSymbol]=React.useState('XAUUSD');
+  const [timeframe,setTimeframe]=React.useState('M15');
+  const [demoPaused,setDemoPaused]=React.useState(false);
+  const [emergencyStopped,setEmergencyStopped]=React.useState(false);
+  const [showRisk,setShowRisk]=React.useState(false);
+  const [simulationCount,setSimulationCount]=React.useState(12);
+  const symbols=['XAUUSD','EURUSD','GBPUSD','BTCUSD','USDJPY'];
+  const frames=['M1','M5','M15','M30','H1','H4','D1'];
+  const navItems=[
+    {label:'Dashboard',icon:LayoutDashboard},
+    {label:'Trade Copier',icon:ArrowLeftRight},
+    {label:'Accounts',icon:Users},
+    {label:'Risk Manager',icon:ShieldCheck},
+    {label:'Analytics',icon:ChartNoAxesCombined},
+    {label:'Reports',icon:FileText},
+    {label:'Simulation Lab',icon:FlaskConical,badge:'NEW'},
+    {label:'AI Assistant',icon:Bot},
+    {label:'Settings',icon:Settings2},
+    {label:'Audit Logs',icon:ScrollText},
+    {label:'Notifications',icon:Bell,badge:'3'},
+    {label:'Support',icon:LifeBuoy}
   ];
-  return <main className="copier-shell">
-    <aside className="copier-sidebar">
-      <a className="copier-brand" href="/"><span className="copier-mark">M</span><span>MEVO <b>COPIER</b><small>CONTROL CENTRE</small></span></a>
-      <div className="copier-workspace"><small>WORKSPACE</small><b>Demo environment</b><span><i/> Local preview · No accounts connected</span></div>
-      <small className="copier-nav-label">MONITORING</small>
-      {nav.map((n,i)=><button key={n} className={section===n?'selected':''} onClick={()=>setSection(n)}><span>{['◫','▦','≋','⌁','◇'][i]}</span>{n}</button>)}
-      <div className="copier-sidebar-bottom"><div className="copier-health"><i/> Demo services available</div><a href="/products">← Back to MEVO products</a></div>
+  const candles=Array.from({length:39},(_,i)=>{
+    const base=148-Math.sin(i*.37)*38-i*.72+Math.cos(i*.91)*13;
+    const open=base+Math.sin(i*1.73)*9;
+    const close=base+Math.cos(i*1.19)*10;
+    return {x:24+i*19,open,close,high:Math.min(open,close)-(7+(i%4)*2),low:Math.max(open,close)+(7+(i%5)*2)};
+  });
+  const vwapPoints=candles.map(c=>(c.x+5)+','+(c.close+16)).join(' ');
+  const activity=[
+    ['19:42:14','New Order','XAUUSD','0.50','50 accounts','Success','12ms'],
+    ['19:42:12','Position Modify','XAUUSD','0.50','50 accounts','Success','11ms'],
+    ['19:42:10','Close Position','EURUSD','0.20','50 accounts','Success','14ms'],
+    ['19:42:07','New Order','BTCUSD','0.10','50 accounts','Success','13ms'],
+    ['19:42:05','Position Modify','GBPUSD','0.30','50 accounts','Success','16ms']
+  ];
+  const groups=[['VIP Traders','12','98.9%'],['Standard','18','97.5%'],['FTMO Prop','10','99.1%'],['Retail','8','98.3%']];
+  const brokers=[['IC Markets','99.4%','0.18','Excellent'],['Exness','98.9%','0.21','Excellent'],['Switch Markets','97.8%','0.32','Good']];
+  const subpages={
+    'Trade Copier':{intro:'Distribution architecture preview',cards:[['Master profile','XAUUSD · Sample source','01'],['Follower allocation','48 of 50 sample profiles','96%'],['Routing groups','4 named demo groups','04']]},
+    'Accounts':{intro:'Account directory · fictional records only',cards:[['Connected profiles','48 sample records','48'],['Paused profiles','1 sample record','01'],['Disconnected profiles','1 sample record','01']]},
+    'Risk Manager':{intro:'Read-only risk governance layout preview',cards:[['Daily threshold','Illustrative policy value','1.00%'],['Overall threshold','Illustrative policy value','5.00%'],['Exposure ceiling','Illustrative policy value','8.00%']]},
+    'Analytics':{intro:'Performance and execution analytics preview',cards:[['Delivery ratio','Synthetic sample metric','98.7%'],['Average response','Synthetic sample metric','12ms'],['Execution quality','Synthetic sample metric','99.2%']]},
+    'Reports':{intro:'Reporting centre · sample report catalogue',cards:[['Daily activity','Fictional event summary','PDF'],['Account health','Fictional account summary','CSV'],['Execution review','Fictional quality summary','PDF']]},
+    'Simulation Lab':{intro:'Offline visual simulation workspace',cards:[['Preview runs','Local interface counter',String(simulationCount)],['Scenarios','Illustrative test profiles','06'],['Data source','Synthetic event stream','LOCAL']]},
+    'AI Assistant':{intro:'Product guidance workspace · no live trading recommendations',cards:[['System overview','Explains interface modules','READY'],['Configuration help','Describes preview settings','READY'],['Audit summaries','Summarises fictional records','READY']]},
+    'Settings':{intro:'Workspace appearance and preview preferences',cards:[['Theme','Institutional midnight','ACTIVE'],['Workspace','Demo environment','LOCAL'],['Notifications','Visual preference preview','ON']]},
+    'Audit Logs':{intro:'Append-only activity record preview',cards:[['UI events','Sample interface activity','124'],['Policy notices','Fictional status records','08'],['Export history','No files generated','00']]},
+    'Notifications':{intro:'System message centre · sample alerts',cards:[['Service status','All demo services available','INFO'],['Account notice','Two fictional profiles need review','2'],['Build notice','Preview environment active','NEW']]},
+    'Support':{intro:'Help and documentation workspace',cards:[['Product guide','Navigation and module overview','OPEN'],['Release notes','Preview build notes','OPEN'],['Contact support','Support channels not configured','SOON']]}
+  };
+  return <div className="tc-app">
+    <aside className="tc-sidebar">
+      <a className="tc-brand" href="/"><span className="tc-brand-mark"><i/><i/><i/></span><span>MEVO <b>TRADE COPIER</b><small>EXECUTE · MANAGE · PROTECT</small></span></a>
+      <div className="tc-workspace"><div className="tc-workspace-icon"><Network size={16}/></div><div><small>ACTIVE WORKSPACE</small><b>Institutional Preview</b><span><i/> Demo environment</span></div><ChevronDown size={14}/></div>
+      <div className="tc-nav-label">CONTROL CENTRE</div>
+      <nav className="tc-nav">{navItems.map(item=>{const Icon=item.icon;return <button key={item.label} className={section===item.label?'active':''} onClick={()=>setSection(item.label)}><Icon size={17}/><span>{item.label}</span>{item.badge&&<em>{item.badge}</em>}</button>})}</nav>
+      <div className="tc-sidebar-spacer"/>
+      <div className="tc-plan-card"><div className="tc-plan-top"><Crown size={25}/><span><b>Institutional</b><small>PREVIEW ACCESS</small></span></div><div className="tc-plan-status"><i/> Interface unlocked</div><div className="tc-plan-line"/></div>
+      <a className="tc-back-link" href="/products"><ArrowRight size={13}/> Back to MEVO Platform</a>
+      <div className="tc-sidebar-foot"><span className="tc-footer-symbol">M</span><span><b>MEVO TECH</b><small>Trade Smarter. Trade Safer.</small></span></div>
     </aside>
-    <section className="copier-main">
-      <header className="copier-topbar"><div><small>MEVO PRODUCTS / TRADE COPIERS</small><h1>{section}</h1></div><div className="copier-top-actions"><span className="demo-pill">DEMO DATA ONLY</span><button onClick={()=>setFeed(v=>!v)}>{feed?'Pause demo feed':'Resume demo feed'}</button></div></header>
-      <div className="copier-notice"><span>i</span><p><b>Interactive product preview.</b> All accounts, events, metrics and status indicators on this page are fictional sample data. No broker connection, trade copying, order routing or live execution is enabled.</p></div>
-      {section==='Overview' && <>
-        <div className="copier-kpis">
-          <article><small>MASTER PROFILES</small><b>01</b><span>Demo profile</span></article>
-          <article><small>FOLLOWER PROFILES</small><b>08</b><span>Sample records only</span></article>
-          <article><small>DEMO EVENTS TODAY</small><b>124</b><span className="cyan-text">Illustrative activity</span></article>
-          <article><small>SIMULATED DELIVERY</small><b>98.7<span className="unit">%</span></b><span>Not a measured service metric</span></article>
+    <main className="tc-main">
+      <header className="tc-header">
+        <div className="tc-heading"><small>MEVO / PRODUCTS / TRADE COPIER PRO</small><h1>{section==='Dashboard'?'Institutional Control Centre':section}</h1></div>
+        <div className="tc-header-right">
+          <div className="tc-service"><i/><span><b>Service Online</b><small>DEMO INTERFACE</small></span></div>
+          <div className="tc-time"><Clock3 size={17}/><span><b>Server Time</b><small>19:42:17 (GMT+2)</small></span></div>
+          <div className="tc-profile"><div className="tc-avatar">A</div><span><b>Admin Preview</b><small>Workspace Owner</small></span><ChevronDown size={14}/></div>
         </div>
-        <div className="copier-grid-main">
-          <article className="copier-panel copier-chart-panel"><div className="panel-head"><div><small>ACTIVITY MONITOR</small><h2>Demo event throughput</h2></div><span className="live-dot">{feed?'FEED RUNNING':'FEED PAUSED'}</span></div><div className="chart-legend"><span><i/> Events received</span><span><i/> Events acknowledged</span><small>ILLUSTRATIVE · 24H</small></div><svg className="copier-chart" viewBox="0 0 700 210" preserveAspectRatio="none"><defs><linearGradient id="copierFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#a85aff" stopOpacity=".28"/><stop offset="1" stopColor="#a85aff" stopOpacity="0"/></linearGradient></defs>{[35,80,125,170].map(y=><path key={y} d={'M0 '+y+'H700'} stroke="#332746" strokeDasharray="4 6"/>)}<path d="M0 155 L40 145 80 151 120 115 160 128 200 93 240 105 280 75 320 91 360 58 400 80 440 49 480 61 520 35 560 55 600 28 640 42 700 18V210H0Z" fill="url(#copierFill)"/><path d="M0 155 L40 145 80 151 120 115 160 128 200 93 240 105 280 75 320 91 360 58 400 80 440 49 480 61 520 35 560 55 600 28 640 42 700 18" fill="none" stroke="#bd79ff" strokeWidth="3"/><path d="M0 175 L40 165 80 169 120 145 160 150 200 128 240 135 280 108 320 119 360 96 400 108 440 86 480 95 520 72 560 86 600 65 640 77 700 54" fill="none" stroke="#21d9ef" strokeWidth="2.5"/></svg><div className="chart-axis"><span>00:00</span><span>04:00</span><span>08:00</span><span>12:00</span><span>16:00</span><span>20:00</span><span>24:00</span></div></article>
-          <article className="copier-panel"><div className="panel-head"><div><small>PROFILE MAP</small><h2>Master & follower groups</h2></div><span className="muted-tag">SAMPLE</span></div><div className="master-node"><span>MASTER</span><b>Demo master profile</b><small>Not connected</small></div><div className="branch-lines"><i/><i/><i/></div><div className="follower-nodes"><div><b>Group A</b><span>03 sample profiles</span></div><div><b>Group B</b><span>03 sample profiles</span></div><div><b>Group C</b><span>02 sample profiles</span></div></div></article>
-          <article className="copier-panel"><div className="panel-head"><div><small>GROUP DIRECTORY</small><h2>Account groups</h2></div><select value={selected} onChange={e=>setSelected(e.target.value)}><option>All groups</option><option>Group A</option><option>Group B</option><option>Group C</option></select></div><div className="group-table"><div><b>Group</b><b>Profiles</b><b>State</b></div>{[['Group A','03'],['Group B','03'],['Group C','02']].filter(g=>selected==='All groups'||selected===g[0]).map(g=><div key={g[0]}><b>{g[0]}</b><span>{g[1]}</span><span className="status-demo">Preview</span></div>)}</div></article>
-          <article className="copier-panel"><div className="panel-head"><div><small>SERVICE OBSERVABILITY</small><h2>Infrastructure health</h2></div><span className="muted-tag">SIMULATED</span></div><div className="infra-list"><div><span>Web interface</span><b>Available</b><i><em style={{width:'96%'}}/></i></div><div><span>Event queue</span><b>Nominal</b><i><em style={{width:'82%'}}/></i></div><div><span>Audit stream</span><b>Available</b><i><em style={{width:'91%'}}/></i></div></div><small className="infra-foot">Visual sample only — no infrastructure is being monitored.</small></article>
-        </div>
-        <article className="copier-panel copier-events"><div className="panel-head"><div><small>RECENT DEMO ACTIVITY</small><h2>Event timeline</h2></div><span className="muted-tag">SAMPLE RECORDS</span></div><div className="events-table"><div><b>TIME</b><b>EVENT</b><b>ROUTE</b><b>CLASSIFICATION</b></div>{events.map(e=><div key={e[0]}><span>{e[0]}</span><b>{e[1]}</b><span>{e[2]}</span><span className="event-tag">{e[3]}</span></div>)}</div></article>
-      </>}
-      {section!=='Overview' && <article className="copier-panel copier-placeholder"><div className="placeholder-icon">◇</div><small>PRODUCT DEVELOPMENT PREVIEW</small><h2>{section}</h2><p>This section is represented as a design preview. Its data model, service integrations and operational behaviour have not been implemented.</p><button onClick={()=>setSection('Overview')}>Return to overview</button></article>}
-      <footer className="copier-footer"><span>MEVO COPIER · PRODUCT PREVIEW</span><span>DEMO MODE · NO LIVE CONNECTIONS</span></footer>
-    </section>
-  </main>
+      </header>
+      <div className="tc-content">
+        <div className="tc-demo-ribbon"><span><ShieldCheck size={14}/> SIMULATED ENVIRONMENT</span><p>All values, accounts, events and metrics shown here are fictional interface samples. No accounts are connected and no transactions are performed.</p><b>PREVIEW BUILD</b></div>
+        {section==='Dashboard'?<>
+          <div className="tc-marketbar">
+            <div className="tc-symbols">{symbols.map((s,i)=><button key={s} onClick={()=>setSymbol(s)} className={symbol===s?'selected':''}><span className={'tc-symbol-icon symbol-'+i}>{['✦','€','£','₿','¥'][i]}</span>{s}</button>)}</div>
+            <div className="tc-market-meta"><span className="tc-market-quote"><small>{symbol} · DEMO QUOTE</small><b>{symbol==='XAUUSD'?'4,272.90':symbol==='EURUSD'?'1.08425':symbol==='GBPUSD'?'1.27140':symbol==='BTCUSD'?'97,420.00':'149.825'}</b><em>+0.04% ▲</em></span><div className="tc-timeframes">{frames.map(f=><button key={f} onClick={()=>setTimeframe(f)} className={timeframe===f?'active':''}>{f}</button>)}</div></div>
+          </div>
+          <section className="tc-top-grid">
+            <article className="tc-panel tc-chart-panel">
+              <div className="tc-panel-heading"><div><small><ChartCandlestick size={14}/> MARKET OVERVIEW</small><h2>{symbol} <span>{timeframe}</span></h2></div><div className="tc-chart-tools"><span><i className="legend-price"/> Price</span><span><i className="legend-vwap"/> VWAP</span><span><i className="legend-band"/> ±1σ</span><button aria-label="Chart options"><MoreHorizontal size={16}/></button></div></div>
+              <div className="tc-chart-stats"><span>O 4,271.12</span><span>H 4,273.45</span><span>L 4,269.80</span><span>C 4,272.90</span><b>+1.78 (+0.04%)</b><em>ILLUSTRATIVE DATA</em></div>
+              <div className="tc-chart-wrap"><svg className="tc-candle-chart" viewBox="0 0 820 245" preserveAspectRatio="none" role="img" aria-label="Illustrative candlestick and VWAP chart">
+                {[34,78,122,166,210].map(y=><g key={y}><path d={'M0 '+y+'H820'} className="tc-grid-line"/><text x="790" y={y-5} className="tc-axis-label">{(4300-(y*0.85)).toFixed(0)}</text></g>)}
+                <path d="M0 160 C100 145 130 112 220 126 S340 95 420 109 S560 55 650 82 S740 55 790 48" className="tc-band-line"/>
+                <path d="M0 195 C100 175 130 151 220 163 S340 128 420 140 S560 95 650 119 S740 90 790 83" className="tc-band-line lower"/>
+                {candles.map((c,i)=>{const green=c.close<c.open;return <g key={i} className={green?'up':'down'}><line x1={c.x+5} x2={c.x+5} y1={c.high} y2={c.low} className="tc-wick"/><rect x={c.x} y={Math.min(c.open,c.close)} width="10" height={Math.max(5,Math.abs(c.open-c.close))} rx="1.5" className="tc-candle"/></g>})}
+                <polyline points={vwapPoints} className="tc-vwap-line"/>
+                <path d="M0 210H820" className="tc-axis-base"/>
+              </svg><div className="tc-price-flag">{symbol==='XAUUSD'?'4,272.90':'1.08425'}</div></div>
+              <div className="tc-chart-xaxis"><span>16:00</span><span>17:00</span><span>18:00</span><span>19:00</span><span>20:00</span><span>21:00</span></div>
+            </article>
+            <article className="tc-panel tc-master-panel">
+              <div className="tc-panel-heading"><div><small><Network size={14}/> MASTER VS FOLLOWERS</small><h2>Account allocation</h2></div><span className="tc-mini-tag">SAMPLE</span></div>
+              <div className="tc-account-hero"><div className="tc-account-icon master"><Crown size={23}/></div><div><small>MASTER ACCOUNT</small><b>{symbol} <em>▲</em></b><strong>+2.48%</strong></div><div className="tc-mini-spark purple"><svg viewBox="0 0 100 42"><path d="M0 36L12 29 22 33 33 22 44 26 56 13 68 18 80 7 100 2" /></svg></div></div>
+              <div className="tc-divider-glow"/>
+              <div className="tc-account-hero follower"><div className="tc-account-icon followers"><Users size={22}/></div><div><small>FOLLOWER ACCOUNTS</small><b>48 / 50</b><strong>96.0% Connected</strong></div><div className="tc-mini-spark cyan"><svg viewBox="0 0 100 42"><path d="M0 35L12 31 22 34 33 24 44 27 56 15 68 19 80 7 100 2"/></svg></div></div>
+              <div className="tc-follower-progress"><span style={{width:'96%'}}/></div><div className="tc-follower-caption"><span>48 Active</span><span>2 Attention</span></div>
+              <div className="tc-master-foot"><span><i/> Allocation preview stable</span><button onClick={()=>setSection('Accounts')}>View accounts <ArrowUpRight size={13}/></button></div>
+            </article>
+            <article className="tc-panel tc-risk-panel">
+              <div className="tc-panel-heading"><div><small><ShieldCheck size={14}/> RISK OVERVIEW</small><h2>Exposure governance</h2></div><span className="tc-risk-pill"><i/> NORMAL</span></div>
+              <div className="tc-risk-main"><div className="tc-risk-donut"><div><b>0.72%</b><small>Current risk</small></div></div><div className="tc-risk-bars"><div><span>Daily Limit</span><b>1.00%</b><i><em style={{width:'72%'}}/></i></div><div><span>Overall DD</span><b>5.00%</b><i><em style={{width:'25%'}}/></i></div><div><span>Max Exposure</span><b>8.00%</b><i><em style={{width:'43%'}}/></i></div></div></div>
+              <div className="tc-risk-foot"><span><Shield size={13}/> Policy display only</span><button onClick={()=>setSection('Risk Manager')}>Risk details <ArrowUpRight size={13}/></button></div>
+            </article>
+          </section>
+          <section className="tc-mid-grid">
+            <article className="tc-panel tc-activity-panel">
+              <div className="tc-panel-heading"><div><small><Zap size={14}/> COPIER ACTIVITY</small><h2>Recent event stream</h2></div><div className="tc-stream-status"><i className={demoPaused?'paused':''}/>{demoPaused?'Paused':'Live preview'} <span>Last update: 19:42:16</span></div><button className="tc-view-logs" onClick={()=>setSection('Audit Logs')}>View logs <ArrowUpRight size={13}/></button></div>
+              <div className="tc-table-scroll"><table className="tc-table"><thead><tr><th>TIME</th><th>MASTER EVENT</th><th>SYMBOL</th><th>VOLUME</th><th>FOLLOWERS</th><th>STATUS</th><th>LATENCY</th></tr></thead><tbody>{activity.map((row,i)=><tr key={i}><td>{row[0]}</td><td>{row[1]}</td><td className={'asset asset-'+row[2].toLowerCase()}>{row[2]}</td><td>{row[3]}</td><td>{row[4]}</td><td><span className="tc-success"><Check size={11}/>{row[5]}</span></td><td>{row[6]}</td></tr>)}</tbody></table></div>
+            </article>
+            <div className="tc-right-stack">
+              <article className="tc-panel tc-quality-panel"><div className="tc-panel-heading"><div><small><Gauge size={14}/> EXECUTION QUALITY</small><h2>Service metrics</h2></div><span className="tc-mini-tag">LAST 24H</span></div><div className="tc-gauges"><div className="tc-gauge green"><div><b>98.7%</b></div><span>Fill Rate</span></div><div className="tc-gauge blue"><div><b>12ms</b></div><span>Avg Latency</span></div><div className="tc-gauge purple"><div><b>0.24</b></div><span>Avg Slippage</span></div><div className="tc-gauge orange"><div><b>99.2%</b></div><span>Success Rate</span></div></div></article>
+              <article className="tc-panel tc-groups-panel"><div className="tc-panel-heading"><div><small><Users size={14}/> ACCOUNT GROUPS</small><h2>Distribution groups</h2></div><button onClick={()=>setSection('Accounts')}>View all <ArrowUpRight size={12}/></button></div><div className="tc-group-list">{groups.map(g=><div key={g[0]}><span className="tc-group-icon"><Network size={13}/></span><span className="tc-group-name"><b>{g[0]}</b><i><em style={{width:g[2]}}/></i></span><strong>{g[2]}</strong></div>)}</div></article>
+            </div>
+          </section>
+          <section className="tc-bottom-grid">
+            <article className="tc-panel tc-broker-panel"><div className="tc-panel-heading"><div><small><Crown size={14}/> BROKER PERFORMANCE</small><h2>Provider overview</h2></div><span className="tc-mini-tag">TOP 3</span></div><div className="tc-broker-table"><div className="tc-broker-row head"><span>Broker</span><span>Execution Quality</span><span>Slippage</span><span>Status</span></div>{brokers.map((b,i)=><div className="tc-broker-row" key={b[0]}><b><i className={'broker-mark broker-'+i}>{['IC','EX','S'][i]}</i>{b[0]}</b><span><i className="tc-broker-dot"/> {b[1]}</span><span>{b[2]}</span><strong className={i===2?'good':'excellent'}><Check size={11}/>{b[3]}</strong></div>)}</div></article>
+            <article className="tc-panel tc-infra-panel"><div className="tc-panel-heading"><div><small><Cloud size={14}/> INFRASTRUCTURE HEALTH</small><h2>Platform services</h2></div><span className="tc-mini-tag green-tag">DEMO</span></div><div className="tc-infra-content"><div className="tc-infra-list"><div><Server size={13}/><span>API Services</span><b>Online</b></div><div><Zap size={13}/><span>Message Queue</span><b>Healthy</b></div><div><Database size={13}/><span>Database</span><b>Healthy</b></div><div><ShieldCheck size={13}/><span>Failover Ready</span><b>Ready</b></div></div><div className="tc-health-emblem"><ShieldCheck size={38}/><b>All Systems</b><span>Operational</span></div></div></article>
+            <article className="tc-panel tc-actions-panel"><div className="tc-panel-heading"><div><small><Zap size={14}/> QUICK ACTIONS</small><h2>Preview controls</h2></div><span className="tc-mini-tag">LOCAL ONLY</span></div><div className="tc-action-grid"><button className={demoPaused?'paused-action':''} onClick={()=>setDemoPaused(v=>!v)}><span className="action-icon play-icon">{demoPaused?<Play size={18}/>:<Pause size={18}/>}</span><b>{demoPaused?'Resume':'Pause'} Preview</b><small>Demo event stream</small></button><button className={emergencyStopped?'stop-active':''} onClick={()=>setEmergencyStopped(v=>!v)}><span className="action-icon stop-icon"><Square size={17}/></span><b>{emergencyStopped?'Reset Demo Stop':'Emergency Stop'}</b><small>Interface state only</small></button><button onClick={()=>setShowRisk(true)}><span className="action-icon settings-icon"><SlidersHorizontal size={18}/></span><b>Risk Settings</b><small>Read-only preview</small></button><button onClick={()=>setSimulationCount(v=>v+1)}><span className="action-icon simulation-icon"><FlaskConical size={18}/></span><b>Run Simulation</b><small>{simulationCount} local previews</small></button></div></article>
+          </section>
+          <footer className="tc-footer"><span>MEVO TRADE COPIER PRO <i/> INSTITUTIONAL INTERFACE</span><span>BUILD 0.9.4 · SIMULATED DATA ONLY · GMT+2</span></footer>
+        </>:<section className="tc-subpage">
+          <div className="tc-subpage-heading"><div><small>MEVO / TRADE COPIER PRO / {section.toUpperCase()}</small><h2>{section}</h2><p>{subpages[section]?.intro||'Preview workspace'}</p></div><span className="tc-mini-tag">INTERFACE PREVIEW</span></div>
+          <div className="tc-subpage-cards">{(subpages[section]?.cards||[]).map(c=><article className="tc-panel" key={c[0]}><small>{c[0].toUpperCase()}</small><h3>{c[2]}</h3><p>{c[1]}</p><span className="tc-subpage-status"><i/> Preview record</span></article>)}</div>
+          <article className="tc-panel tc-subpage-detail"><div className="tc-panel-heading"><div><small><ShieldCheck size={14}/> MODULE STATUS</small><h2>{section} workspace</h2></div><span className="tc-mini-tag">DEMO ONLY</span></div><p>This module is part of the institutional terminal design. The current build uses fictional preview data only; account connectivity, external services and transaction processing are not enabled.</p><button onClick={()=>setSection('Dashboard')}>Return to dashboard <ArrowRight size={14}/></button></article>
+          <footer className="tc-footer"><span>MEVO TRADE COPIER PRO <i/> INSTITUTIONAL INTERFACE</span><span>BUILD 0.9.4 · SIMULATED DATA ONLY · GMT+2</span></footer>
+        </section>}
+      </div>
+    </main>
+    {showRisk&&<div className="tc-modal-backdrop" onClick={()=>setShowRisk(false)}><section className="tc-modal" onClick={e=>e.stopPropagation()}><button className="tc-modal-close" onClick={()=>setShowRisk(false)}><X size={18}/></button><small>RISK GOVERNANCE / PREVIEW ONLY</small><h2>Risk settings</h2><p>Read-only representation of the control surface shown in the reference design. Values below are illustrative and are not connected to a trading account or execution service.</p><div className="tc-modal-control"><span>Daily threshold <b>1.00%</b></span><input type="range" disabled value="35" readOnly/></div><div className="tc-modal-control"><span>Overall threshold <b>5.00%</b></span><input type="range" disabled value="60" readOnly/></div><div className="tc-modal-control"><span>Exposure ceiling <b>8.00%</b></span><input type="range" disabled value="45" readOnly/></div><div className="tc-modal-note"><ShieldCheck size={15}/> Preview only · No settings are applied.</div><button className="tc-modal-done" onClick={()=>setShowRisk(false)}>Close preview</button></section></div>}
+  </div>
 }
-
 function App(){const path=location.pathname.replace(/\/$/,'')||'/';const page=path==='/products'?<Products/>:path==='/products/trade-copiers'?<CopierDemo/>:path.startsWith('/products/')?<Detail id={path.split('/')[2]}/>:path==='/pricing'?<Simple title="Plans built around your workflow." desc="Subscription, product licence and bundle options will be published when entitlements and commercial terms are finalised."/>:path==='/resources'?<Simple title="Knowledge for better decisions." desc="Documentation, tutorials, MEVO Academy, FAQs and product updates will live here."/>:path==='/features'?<Simple title="Tools for the complete workflow." desc="Explore research, development, validation and connected trading technology across the MEVO ecosystem."/>:path==='/company'?<Simple title="Technology for a connected trading workflow." desc="MEVO QUANT is building an ecosystem of research, strategy development and trading technology products."/>:path==='/contact'?<Simple title="Connect with MEVO." desc="Contact and support channels will be published as the customer platform is prepared."/>:path==='/login'||path==='/get-started'?<Simple title="Your MEVO account." desc="Secure registration, sign-in and customer dashboard functionality are scheduled for the account infrastructure milestone."/>:path.startsWith('/legal/')?<Simple title="Legal information" desc="Formal policy documents will be published before commercial launch."/>:<Home/>;return <><Header/>{page}{path==='/'?null:<Footer/>}</>}
-createRoot(document.getElementById('root')).render(<App/>);
+function App(){const path=location.pathname.replace(/\/$/,'')||'/';if(path==='/products/trade-copiers')return <CopierDemo/>;const page=path==='/products'?<Products/>:path.startsWith('/products/')?<Detail id={path.split('/')[2]}/>:path==='/pricing'?<Simple title="Plans built around your workflow." desc="Subscription, product licence and bundle options will be published when entitlements and commercial terms are finalised."/>:path==='/resources'?<Simple title="Knowledge for better decisions." desc="Documentation, tutorials, MEVO Academy, FAQs and product updates will live here."/>:path==='/features'?<Simple title="Tools for the complete workflow." desc="Explore research, development, validation and connected trading technology across the MEVO ecosystem."/>:path==='/company'?<Simple title="Technology for a connected trading workflow." desc="MEVO QUANT is building an ecosystem of research, strategy development and trading technology products."/>:path==='/contact'?<Simple title="Connect with MEVO." desc="Contact and support channels will be published as the customer platform is prepared."/>:path==='/login'||path==='/get-started'?<Simple title="Your MEVO account." desc="Secure registration, sign-in and customer dashboard functionality are scheduled for the account infrastructure milestone."/>:path.startsWith('/legal/')?<Simple title="Legal information" desc="Formal policy documents will be published before commercial launch."/>:<Home/>;return <><Header/>{page}{path==='/'?null:<Footer/>}</>}\ncreateRoot(document.getElementById('root')).render(<App/>);
