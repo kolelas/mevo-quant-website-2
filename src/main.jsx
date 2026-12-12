@@ -1,6 +1,6 @@
 import React from 'react';
 import {createRoot} from 'react-dom/client';
-import {Activity,ArrowRight,ArrowUpRight,BarChart3,Check,ChevronDown,Cloud,Headphones,LineChart,Network,Play,Search,ShieldCheck,Sparkles,Workflow,Zap,Cpu,Code2,Target,LayoutDashboard,ArrowLeftRight,Users,ChartNoAxesCombined,FileText,FlaskConical,Bot,Settings2,ScrollText,Bell,LifeBuoy,Crown,Clock3,MoreHorizontal,CandlestickChart,Shield,Gauge,Server,Database,SlidersHorizontal,Pause,Square,ChevronRight,X} from 'lucide-react';
+import {Activity,ArrowRight,ArrowUpRight,BarChart3,Check,ChevronDown,Cloud,Headphones,LineChart,Network,Play,Search,ShieldCheck,Sparkles,Workflow,Zap,Cpu,Code2,Target,LayoutDashboard,ArrowLeftRight,Users,ChartNoAxesCombined,FileText,FlaskConical,Bot,Settings2,ScrollText,Bell,LifeBuoy,Crown,Clock3,MoreHorizontal,CandlestickChart,Shield,Gauge,Server,Database,SlidersHorizontal,Pause,Square,ChevronRight,X,Plus} from 'lucide-react';
 import './styles.css';
 
 const products=[
