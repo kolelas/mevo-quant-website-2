@@ -490,3 +490,12 @@
  .tc-action-grid button>b{font-size:6px}
  .tc-action-grid button>small{font-size:5px}
 }
+
+/* Tablet grid correction for the chart span */
+@media(max-width:980px){
+  .tc-chart-panel{grid-row:auto}
+}
+@media(max-width:680px){
+  .tc-app{width:100%;max-width:100%;overflow-x:hidden}
+  .tc-main{width:100%;max-width:100%;overflow-x:hidden}
+}
